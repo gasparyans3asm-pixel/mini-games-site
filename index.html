@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mini Games</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .glass {
+      background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      backdrop-filter: blur(6px);
+    }
+    .card {
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.4);
+    }
+    .slot-cell {
+      width: 72px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-slate-800 text-slate-100 p-6">
+  <div class="max-w-5xl mx-auto">
+    <header class="mb-8 text-center">
+      <h1 class="text-4xl font-extrabold">Mini Games</h1>
+    </header>
+
+    <main class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      <!-- Slot -->
+      <section class="card p-4 glass text-center">
+        <h2 class="text-xl font-semibold mb-4">Slots</h2>
+        <div class="flex justify-center gap-3 mb-4">
+          <div class="slot-cell bg-white/5 rounded-lg" id="s0">🍒</div>
+          <div class="slot-cell bg-white/5 rounded-lg" id="s1">🍋</div>
+          <div class="slot-cell bg-white/5 rounded-lg" id="s2">⭐</div>
+        </div>
+        <button id="spinBtn" class="px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-black font-semibold">
+          Spin
+        </button>
+        <div id="slotMsg" class="mt-2 text-sm opacity-80"></div>
+      </section>
+
+      <!-- Dice -->
+      <section class="card p-4 glass text-center">
+        <h2 class="text-xl font-semibold mb-4">Dice</h2>
+        <div class="flex justify-center gap-4 mb-4">
+          <div class="text-6xl" id="dice1">🎲</div>
+          <div class="text-6xl" id="dice2">🎲</div>
+        </div>
+        <button id="rollBtn" class="px-5 py-2 rounded-full bg-rose-500 hover:bg-rose-600 text-black font-semibold">
+          Roll
+        </button>
+        <div id="diceMsg" class="mt-2 text-sm opacity-80"></div>
+      </section>
+
+      <!-- Memory -->
+      <section class="card p-4 glass text-center">
+        <h2 class="text-xl font-semibold mb-4">Memory</h2>
+        <div id="board" class="grid grid-cols-4 gap-2 mb-4"></div>
+        <button id="newBtn" class="px-5 py-2 rounded-full bg-sky-500 hover:bg-sky-600 text-black font-semibold">
+          Restart
+        </button>
+        <div id="memMsg" class="mt-2 text-sm opacity-80"></div>
+      </section>
+
+    </main>
+  </div>
+
+<script>
+// Slots
+const symbols = ['🍒','🍋','⭐','🍀','🔔','💎'];
+const sEls = [s0, s1, s2];
+spinBtn.onclick = () => {
+  let rolls = 20;
+  const i = setInterval(() => {
+    sEls.forEach(el => el.textContent = symbols[Math.floor(Math.random()*symbols.length)]);
+    if (--rolls <= 0) {
+      clearInterval(i);
+      const a = sEls.map(el => el.textContent);
+      slotMsg.textContent =
+        a.every(v => v === a[0]) ? 'Win!' :
+        new Set(a).size === 2 ? 'Pair!' : '';
+    }
+  }, 80);
+};
+
+// Dice
+const faces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+rollBtn.onclick = () => {
+  const d1 = Math.floor(Math.random()*6);
+  const d2 = Math.floor(Math.random()*6);
+  dice1.textContent = faces[d1];
+  dice2.textContent = faces[d2];
+  diceMsg.textContent = d1 === d2 ? 'Double!' : '';
+};
+
+// Memory
+const board = document.getElementById('board');
+const pairs = ['🐶','🐱','🐵','🦊','🐸','🐬'];
+let first = null, lock = false;
+
+function newGame() {
+  board.innerHTML = '';
+  const deck = [...pairs, ...pairs].sort(() => Math.random() - 0.5);
+  deck.forEach(symbol => {
+    const btn = document.createElement('button');
+    btn.className = 'p-3 bg-white/5 rounded-md text-2xl aspect-square';
+    btn.onclick = () => flip(btn, symbol);
+    board.appendChild(btn);
+  });
+}
+
+function flip(btn, symbol) {
+  if (lock || btn.textContent) return;
+  btn.textContent = symbol;
+  if (!first) return first = btn;
+  if (first.textContent === symbol) first = null;
+  else {
+    lock = true;
+    setTimeout(() => {
+      btn.textContent = '';
+      first.textContent = '';
+      first = null;
+      lock = false;
+    }, 700);
+  }
+}
+
+newBtn.onclick = newGame;
+newGame();
+</script>
+</body>
+</html>
